@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PoultryXpert — VTS Field Assessment System</title>
+<style>
+:root{
+  --dark:#08312A; --accent:#00E47C; --warm:#E5E3DE; --light:#F6F5F3;
+  --ink:#20302B; --muted:#6B7A73; --amber:#C77D12; --amberbg:#FBEFD9;
+  --greenbg:#DFFBEC; --white:#fff; --shadow:0 2px 14px rgba(8,49,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--light);color:var(--ink);font-size:14px}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:var(--dark)}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.side{width:230px;background:var(--dark);color:#cfe9df;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 0}
+.brand{padding:0 22px 20px;display:flex;align-items:center;gap:10px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--dark);font-weight:800;font-size:18px}
+.brand h1{color:#fff;font-size:18px;font-weight:800;letter-spacing:.3px}
+.brand small{display:block;color:#8fb9ab;font-size:9.5px;font-weight:600;letter-spacing:1.5px;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:3px;padding:8px 12px}
+.nav button{background:transparent;color:#bfe0d4;text-align:left;padding:11px 14px;border-radius:9px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:11px;transition:.15s}
+.nav button:hover{background:rgba(255,255,255,.06)}
+.nav button.active{background:var(--accent);color:var(--dark)}
+.nav .ico{width:18px;text-align:center}
+.navlabel{color:#5f887b;font-size:9.5px;font-weight:800;letter-spacing:1.4px;padding:14px 14px 6px}
+.feature-cards{grid-template-columns:repeat(3,1fr)}
+.feature{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:22px;cursor:pointer;border-top:3px solid var(--accent);transition:.15s}
+.feature:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(8,49,42,.14)}
+.feature .fico{width:46px;height:46px;border-radius:12px;background:var(--greenbg);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px}
+.feature h3{color:var(--dark);font-size:16px;margin-bottom:5px}
+.feature p{color:var(--muted);font-size:12.5px;line-height:1.5}
+.feature .meta{margin-top:12px;font-size:11.5px;color:var(--dark);font-weight:700}
+.variant-card{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.variant-card .vi{display:flex;align-items:center;gap:14px}
+.variant-card .vbadge{width:42px;height:42px;border-radius:10px;background:var(--dark);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.variant-card h4{color:var(--dark);font-size:15px}
+.variant-card small{color:var(--muted);font-size:12px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.crumb b{color:var(--dark)}
+.crumb a{cursor:pointer;color:var(--accent);font-weight:700;text-decoration:none}
+.form-banner{background:var(--dark);color:#fff;border-radius:12px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.form-banner .t{font-weight:700;font-size:15px}
+.form-banner .s{color:var(--accent);font-size:12px;font-weight:600}
+.side .foot{margin-top:auto;padding:14px 22px;color:#6f9a8c;font-size:10.5px;line-height:1.5}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--warm);padding:16px 30px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.topbar h2{font-size:19px;color:var(--dark)}
+.topbar .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.content{padding:26px 30px;max-width:1200px;width:100%}
+
+/* Buttons */
+.btn{background:var(--dark);color:#fff;padding:10px 18px;border-radius:9px;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:#0c4638}
+.btn.accent{background:var(--accent);color:var(--dark)}
+.btn.accent:hover{filter:brightness(.95)}
+.btn.ghost{background:#fff;color:var(--dark);border:1px solid var(--warm)}
+.btn.ghost:hover{background:var(--light)}
+.btn.sm{padding:7px 13px;font-size:12.5px;border-radius:8px}
+.btn.danger{background:#fff;color:#b23b3b;border:1px solid #f0d3d3}
+
+/* Cards */
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:18px 20px}
+.kpi .n{font-size:30px;font-weight:800;color:var(--dark);line-height:1.1}
+.kpi .l{color:var(--muted);font-size:12px;margin-top:6px}
+.kpi{border-top:3px solid var(--dark)}
+.kpi.a{border-top-color:var(--accent)}
+.section-title{font-size:15px;font-weight:700;color:var(--dark);margin:26px 0 12px;display:flex;align-items:center;gap:9px}
+.section-title:before{content:"";width:5px;height:17px;background:var(--accent);border-radius:3px;display:inline-block}
+
+/* Chart wrap */
+.charts{grid-template-columns:1fr 1fr}
+.chart-card h4{font-size:13.5px;color:var(--dark);margin-bottom:14px;font-weight:700}
+.chart-box{position:relative;height:240px}
+
+/* Table */
+table{width:100%;border-collapse:collapse}
+th{background:var(--dark);color:#fff;font-size:11.5px;text-align:left;padding:11px 13px;font-weight:600}
+th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
+td{padding:11px 13px;border-bottom:1px solid var(--warm);font-size:13px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--light)}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.pill.t-vaccine{background:var(--greenbg);color:var(--dark)}
+.pill.t-maintenance{background:#e9f0ff;color:#2b4b9b}
+.pill.t-installation{background:#fff1e0;color:var(--amber)}
+.score-badge{font-weight:800;padding:4px 11px;border-radius:8px;font-size:12.5px;color:#fff}
+.empty{text-align:center;color:var(--muted);padding:50px 20px}
+.empty .big{font-size:40px;margin-bottom:8px}
+
+/* Forms */
+.form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.fld label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.fld input,.fld select,.fld textarea{width:100%;padding:10px 12px;border:1px solid var(--warm);border-radius:9px;background:#fff}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--accent)}
+
+/* Checklist */
+.chk-section{margin-bottom:8px}
+.chk-head{background:var(--dark);color:#fff;padding:10px 16px;border-radius:9px;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.chk-head .savg{background:var(--accent);color:var(--dark);padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:800}
+.chk-item{background:#fff;border:1px solid var(--warm);border-top:none;padding:13px 16px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}
+.chk-item:first-of-type{border-top:1px solid var(--warm)}
+.chk-item .q{font-size:13px;line-height:1.45}
+.chk-item .q .ref{font-weight:800;color:var(--dark);margin-right:6px}
+.rate{display:flex;gap:6px;align-items:center}
+.rate button{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--warm);background:#fff;font-weight:800;color:var(--muted);font-size:14px}
+.rate button.s1.on{background:#e8b4b4;border-color:#d98a8a;color:#7a2020}
+.rate button.s2.on{background:var(--amberbg);border-color:var(--amber);color:var(--amber)}
+.rate button.s3.on{background:var(--greenbg);border-color:var(--accent);color:var(--dark)}
+.chk-extra{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.chk-extra input[type=text]{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--warm);border-radius:7px;font-size:12.5px}
+.photo-btn{font-size:12px;color:var(--dark);border:1px dashed var(--warm);padding:7px 12px;border-radius:7px;background:var(--light);font-weight:600}
+.photo-thumb{height:38px;border-radius:6px;border:1px solid var(--warm)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 4px}
+.legend b{color:var(--ink)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(8,49,42,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:24px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:900px;width:100%;margin:auto;overflow:hidden}
+.modal-actions{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--warm);padding:12px 18px;display:flex;gap:10px;justify-content:flex-end;z-index:2}
+
+/* Printable report */
+.rep{padding:0}
+.rep-hero{background:var(--dark);color:#fff;padding:34px 40px}
+.rep-hero .kick{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:2px}
+.rep-hero .bar{width:54px;height:4px;background:var(--accent);margin:10px 0 14px}
+.rep-hero h1{font-size:26px;line-height:1.15}
+.rep-hero .subt{color:var(--warm);margin-top:8px;font-size:13px}
+.rep-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--light);padding:10px 40px 16px;border-bottom:3px solid var(--accent)}
+.rep-meta div{padding:11px 18px 4px 0;font-size:12.5px}
+.rep-meta .k{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.rep-meta b{font-size:13px;color:var(--dark)}
+.rep-meta div.full{grid-column:1/-1;border-top:1px solid var(--warm);margin-top:6px;padding-top:12px}
+.rep-body{padding:26px 40px}
+.rep-score{display:flex;gap:16px;align-items:center;background:var(--greenbg);border-left:4px solid var(--accent);border-radius:10px;padding:16px 20px;margin-bottom:22px}
+.rep-score .big{font-size:38px;font-weight:800;color:var(--dark);line-height:1}
+.rep-shead{background:var(--dark);color:#fff;padding:9px 15px;border-radius:8px;font-weight:700;font-size:13px;margin:18px 0 0;display:flex;justify-content:space-between}
+.rep-row{display:grid;grid-template-columns:30px 1fr 88px;gap:10px;padding:9px 14px;border-bottom:1px solid var(--warm);font-size:12.5px;align-items:center}
+.rep-row .rr{font-weight:800;color:var(--dark)}
+.rep-row .rs{font-weight:800;text-align:center;border-radius:7px;padding:3px 0;color:#fff;font-size:12px}
+.rep-row .cm{grid-column:2/-1;color:var(--muted);font-size:11.5px;font-style:italic}
+.rep-row img{grid-column:2/-1;max-height:150px;border-radius:8px;border:1px solid var(--warm);margin-top:6px}
+.rep-foot{padding:18px 40px;color:var(--muted);font-size:11px;border-top:1px solid var(--warm);display:flex;justify-content:space-between}
+.s-1{background:#c0392b}.s-2{background:var(--amber)}.s-3{background:#12a05f}
+.rep-hero,.rep-hero *,.rep-shead,.rep-meta,.rep-score,.rep-row .rs,.score-badge,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep-row img{display:block;object-fit:cover}
+
+.filterbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px;padding:14px 18px}
+.filterbar .fld{min-width:120px}
+.filterbar .fld label{margin-bottom:3px}
+.filterbar input,.filterbar select{padding:8px 10px}
+.alertbar{background:var(--amberbg);border:1px solid #f0d9ae;border-radius:11px;padding:11px 16px;margin-bottom:6px;font-size:13px;color:#8a5a10;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alert-chip{background:#fff;border:1px solid #e6c690;color:var(--amber);padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;cursor:pointer}
+.alert-chip:hover{background:var(--amber);color:#fff}
+table.iqc{width:100%;border-collapse:collapse;font-size:12.5px}
+table.iqc th{background:var(--dark);color:#fff;padding:8px 6px;font-size:10.5px;text-align:center;font-weight:600}
+table.iqc td{border:1px solid var(--warm);padding:2px 4px;text-align:center}
+table.iqc input{width:100%;border:none;background:transparent;text-align:center;padding:7px 4px;font-size:12.5px;color:var(--ink)}
+table.iqc input:focus{outline:1.5px solid var(--accent);border-radius:5px}
+table.iqc .iqcq{font-weight:800;color:var(--dark);background:var(--greenbg)}
+table.iqc .iqcc{font-weight:700;color:var(--dark);background:var(--light)}
+.iqc-eff{margin-top:12px;background:var(--greenbg);border-left:4px solid var(--accent);border-radius:8px;padding:12px 18px;font-size:14px;color:var(--dark)}
+.iqc-eff b{font-size:17px}
+.hide{display:none!important}
+@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.side{width:64px}.brand h1,.brand small,.nav button span.txt,.side .foot{display:none}}
+
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important}
+  body>*{display:none!important}
+  #modal{display:block!important;position:static!important;background:#fff!important;padding:0!important;margin:0!important;overflow:visible!important}
+  #modal .modal{max-width:none!important;width:auto!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+  .modal-actions{display:none!important}
+  #printArea{position:static!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .rep-row,.rep-shead,.rep-score,.rep-hero{break-inside:avoid}
+  .rep-shead{break-after:avoid}
+  .rep-row img{max-height:120px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">P</div>
+      <div><h1>PoultryXpert</h1><small>VTS FIELD SYSTEM</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="dashboard" class="active"><span class="ico">▚</span><span class="txt">Dashboard</span></button>
+      <button data-view="reports"><span class="ico">▤</span><span class="txt">Reports</span></button>
+      <div class="navlabel">NEW ASSESSMENT</div>
+      <button data-view="sec:vaccine"><span class="ico">💉</span><span class="txt">Vaccine Assessment</span></button>
+      <button data-view="sec:maintenance"><span class="ico">🛠</span><span class="txt">Maintenance</span></button>
+      <button data-view="sec:installation"><span class="ico">⚙</span><span class="txt">Installation</span></button>
+    </nav>
+    <div class="foot">PoultryXpert v1<br>Data saved on this device.</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div><h2 id="pgTitle">Dashboard</h2><div class="sub" id="pgSub">Analytics across all customers and visits</div></div>
+      <div id="topActions"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-actions">
+      <button class="btn accent sm" onclick="printReport()">⤓ Download PDF</button>
+      <button class="btn ghost sm" onclick="closeModal()">Close</button>
+    </div>
+    <div id="printArea"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- Brand & score colors ---------------- */
+const SCORECOL = s => s>=2.5?'#12a05f': s>=1.75?'#C77D12':'#c0392b';
+const TYPE_LABEL = {vaccine:'Vaccine Assessment',maintenance:'Maintenance',installation:'Installation'};
+
+/* ---------------- Checklist templates ---------------- */
+const TEMPLATES = {
+ vaccine:{ label:'Vaccine Assessment', variants:{
+   'Vector Vaccine':[
+     ['Vaccine Handling',[
+       'Vaccine room clean and disinfected',
+       'Preparation room has positive-pressure ventilation',
+       'PPE available, to standard and used with liquid nitrogen',
+       'Hands washed with soap and dried with disposable towel before mixing',
+       'Liquid nitrogen level checked (min 10.16 cm)',
+       'Diluent bag size and dye volume correct',
+       'Instructional posters / SOPs displayed in the room']],
+     ['Vaccine Preparation',[
+       'Diluent bag stored at room temperature',
+       'Preparation table tidy, wiped with alcohol',
+       'Diluent bag entry port disinfected with alcohol and dried',
+       'Separate, dedicated syringe used for the dye',
+       'Extraction needle size 18 Gauge',
+       '2–5 ml of diluent extracted and set aside',
+       'Water-bath temperature (27–29°C)',
+       'Ampoule gently swirled in water during thawing',
+       'Ampoule thaw time not exceeded',
+       'Ampoule dried with paper towel after thawing',
+       'Vaccine extracted from ampoule body & cap using diluent',
+       'Mixture injected into bag and mixed gently',
+       'Ampoule body & cap rinsed to recover all vaccine',
+       'Mixing time recorded on the bag (use within 60 min)']],
+     ['Equipment Cleaning & Disinfection',[
+       'Machine cleaned, rinsed, disinfected with 70% IPA, dried',
+       'Machine syringes washed and sterilised in 70% ethanol']] ],
+   'Spray Vaccine':[
+     ['Vaccine Handling',[
+       'Vaccine room clean and disinfected',
+       'Preparation room has positive-pressure ventilation',
+       'PPE available and used with liquid nitrogen',
+       'Hands washed with soap and dried with disposable towel before mixing',
+       'Liquid nitrogen level checked (min 10.16 cm)',
+       'Instructional posters displayed in the room']],
+     ['Vaccine Preparation',[
+       'Vaccine table tidy, wiped with alcohol',
+       'Blue dye administered 5 minutes before the vaccine',
+       'Separate syringe used to administer dye',
+       'A new bottle of blue dye used',
+       'Only ampoules used within 6 hours removed',
+       'Ampoules inspected before mixing (discard vaccine in ampoule head)',
+       'Water-bath temperature (27°C)',
+       'Ampoule gently swirled during thawing',
+       'Ampoule thaw time not exceeded (2ml:90s, 5ml:150s)',
+       'Ampoule dried with paper towel after thawing',
+       'Content drawn into sterile disinfectant-free syringe & needle',
+       'Vaccine discharged into sterile container with correct distilled water volume',
+       'Diluted mixture mixed well',
+       'Mixing time recorded',
+       'Record of vaccine, serial, expiry & birds vaccinated kept']],
+     ['Vaccine Administration',[
+       'Tank & lines disinfected, disinfectant-free, filled with distilled water',
+       'Vaccine line connected to the machine correctly',
+       'Vaccine lines primed until no air detected',
+       'Nozzle volume checked with graduated cylinder',
+       'Spray pattern checked with brown paper in chick box',
+       'No leakage of vaccine in or on the machine']],
+     ['Equipment Cleaning & Disinfection',[
+       'Tank rinsed, lines purged, 70% IPA added & left overnight',
+       'Nozzle tip(s) disinfected with 70% IPA monthly',
+       'Vaccine level indicator covered before cleaning']] ]
+ }},
+ maintenance:{ label:'Maintenance', variants:{
+   'EZ Jector':[
+     ['Cleaning and disinfection',[
+       'Device cleaned and disinfected per user manual',
+       'If not, cleaning & disinfection procedure followed (manual p.26–32)']],
+     ['Parts Replacement',[
+       'Injectors disassembled & cleaned; all seals, balls, springs replaced',
+       'All cylinders lubricated with fine mechanical oil (manual p.35)',
+       'All defective parts replaced']],
+     ['Checks',[
+       'Wear rings "up and down" blocks checked',
+       'Volume controls checked',
+       'Correct operation of the machine checked']],
+     ['Final Tasks',['All waste properly disposed of','All documents filled in and complete']] ],
+   'SPRA-VAC Line':[
+     ['Cleaning and disinfection',[
+       'Device cleaned and disinfected per user manual',
+       'If not, cleaning & disinfection procedure followed (manual p.9)']],
+     ['Parts Replacement',[
+       'Nozzle replaced','Nozzle o-ring replaced',
+       'T-piece for dual spray valves replaced','Vaccine line(s) replaced']],
+     ['Checks',[
+       'Photo-eye sensor cleaned',
+       'Photo-eye position correct (LED on solid point)',
+       'Air pressure checked per nozzle model (record bar)',
+       'Spray volume correct per vaccine (record ml)',
+       'Spray pattern verified with brown paper']],
+     ['Final Tasks',['All waste properly disposed of','All documents filled in and complete']] ],
+   'Zootec':[
+     ['Cleaning and disinfection',[
+       'Device cleaned and disinfected per user manual',
+       'If not, cleaning & disinfection procedure followed (manual p.10)',
+       'Twin touch plate dismantled and cleaned']],
+     ['Parts Replacement',[
+       'Syringe components changed every 50,000 injections',
+       'Syringe spring changed every 750,000 injections (rings, springs, valves, o-rings)']],
+     ['Checks',[
+       'First o-ring & tac valves lightly lubricated (food-grade silicone)',
+       'Air cylinder rod lubricated']],
+     ['Final Tasks',['All waste properly disposed of','All documents filled in and complete']] ]
+ }},
+ installation:{ label:'Installation', variants:{
+   'EZ Jector':[
+     ['Cleaning and disinfection',[
+       'Machine clean and ready for installation',
+       'If not, cleaning & disinfection followed (manual p.29–32)']],
+     ['Parts Installation',['External air pressure regulator and air filter installed']],
+     ['Checks',[
+       'Needle connected to its connector',
+       'Needle positioned on support (yellow connector contacts support)',
+       'Needle & hose attached to bracket with lock nut',
+       'Vaccine line connected to injector (repeat for 2nd injector)',
+       'Vaccine line set up on the machine',
+       'Needle holder inserted into housing',
+       'Needle support lock wrench operated correctly',
+       'Lock wrench locked',
+       'Needle eye on the machine side',
+       'Injector inserted into housing (no push on bottom)',
+       'Injection position set (needle distance to chick)',
+       'Carriage screws adjusted & tightened',
+       'Angle of injection adjusted',
+       'Left & right blocks set identically']],
+     ['Final Tasks',['All waste properly disposed of','All documents filled in and complete']] ],
+   'SPRA-VAC Line':[
+     ['Cleaning and disinfection',[
+       'Machine clean and ready for installation',
+       'If not, cleaning & disinfection followed (manual p.9–10)']],
+     ['Preparing the Sprayer',[
+       'Plug installed on power cord','Sprayer placed on flat surface',
+       'Sprayer within 1.8 m of outlet on straight conveyor section',
+       'Nozzles positioned over conveyor','Electrical cord plugged in',
+       'Compressed air line connected (indicators & screen on)',
+       'Machine turned on','Pressure set per nozzle model (record bar)',
+       'Conveyor belt confirmed off','Photo eye adjusted (LED solid point on box)']],
+     ['Programming the Touch Screen',[
+       'Conveyor turned on','Chick box placed on conveyor',
+       'Spray period timed and recorded','Setup button selected',
+       'Fixed spray time & max frequency 1500 verified; trigger DI2',
+       'Spray period entered, duty cycle 100%']],
+     ['Measurements and Checks',[
+       'Spray volume correct per vaccine (record ml)',
+       'Spray pattern verified with brown paper']],
+     ['Final Tasks',['All waste properly disposed of','All documents filled in and complete']] ],
+   'Zootec':[
+     ['Cleaning and disinfection',[
+       'Machine clean and ready for installation',
+       'If not, cleaning & disinfection followed (manual p.12)']],
+     ['Parts Installation',[
+       'External air pressure regulator and air filter installed',
+       'Bottle holder mounted on machine']],
+     ['Checks',[
+       'Female air connector connected to male connector',
+       'On/Off/Test switch pushed',
+       'Working pressure set to 4 bar (60 psi)',
+       'Injection method chosen (single/double switch)',
+       'Batch counter set & totalizer reset to 0',
+       'Syringe connector preset distances verified (4 cm / 3.6 cm)',
+       'Batch counter function checked','Totalizer counter function checked',
+       'Needle position / injection level & depth adjusted',
+       'Needle placed & machine supplied with air',
+       'Switch to ON; syringe locks into injection position',
+       'Needle centered in needle hole (extended position)',
+       'Point of injection adjusted (twin touch plate, 2–3 mm gap)']],
+     ['Final Tasks',['All waste properly disposed of','All documents filled in and complete']] ]
+ }}
+};
+
+/* ---------------- Storage ---------------- */
+const KEY='poultryxpert_visits_v1';
+let VISITS = load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(VISITS))}catch(e){alert('Storage full — remove a photo or an old report.')}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+/* seed one demo visit from the vaccination assessment we built, first run */
+if(VISITS.length===0){ seedDemo(); }
+function seedDemo(){
+  const secs = TEMPLATES.vaccine.variants['Spray Vaccine'];
+  const items=[];
+  secs.forEach(([s,qs])=>qs.forEach(q=>items.push({section:s,text:q,score:3,comment:'',photo:''})));
+  // a few not perfect
+  items[1].score=2; items[items.length-3].score=2;
+  VISITS.push({id:uid(),type:'vaccine',variant:'Spray Vaccine',customer:'Al Khawain',location:'Al Kharj',
+    group:'',manager:'',sn:'',vts:'Abdallah ALY',activity:'VTS-0001',date:'2026-07-20',
+    vaccines:'Vaxxitek IBD ND; H9+ND (Lot H85509)',items:items,createdAt:Date.now()});
+  save();
+}
+
+/* ---------------- Scoring ---------------- */
+function scoreOf(v){
+  const sc=v.items.filter(i=>i.score); if(!sc.length) return {pct:0,avg:0,answered:0,total:v.items.length};
+  const sum=sc.reduce((a,i)=>a+i.score,0);
+  return {pct:Math.round(sum/(sc.length*3)*100),avg:(sum/sc.length),answered:sc.length,total:v.items.length};
+}
+
+/* ---------------- Router ---------------- */
+const content=document.getElementById('content');
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); route(b.dataset.view);
+});
+function setHead(t,s,actions=''){document.getElementById('pgTitle').textContent=t;document.getElementById('pgSub').textContent=s;document.getElementById('topActions').innerHTML=actions;}
+function setActive(v){document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));}
+function route(v){
+  if(v==='dashboard')viewDashboard();
+  else if(v==='reports')viewReports();
+  else if(v==='new')viewNewHome();
+  else if(v&&v.startsWith('sec:'))viewSection(v.slice(4));
+}
+
+/* ---- New assessment home (3 features) ---- */
+function viewNewHome(){
+  setHead('New Assessment','Choose a section to start');
+  const icons={vaccine:'💉',maintenance:'🛠',installation:'⚙'};
+  const desc={vaccine:'Vector & spray vaccine handling, preparation and administration.',
+    maintenance:'Scheduled service checks for EZ Jector, SPRA-VAC Line and Zootec.',
+    installation:'Commissioning & setup checks for each vaccination device.'};
+  content.innerHTML=`<div class="grid feature-cards">${Object.keys(TEMPLATES).map(t=>{
+    const nv=Object.keys(TEMPLATES[t].variants).length;
+    return `<div class="feature" onclick="enterSection('${t}')">
+      <div class="fico">${icons[t]}</div>
+      <h3>${TEMPLATES[t].label}</h3>
+      <p>${desc[t]}</p>
+      <div class="meta">${nv} report${nv>1?'s':''} inside →</div></div>`;}).join('')}</div>`;
+}
+function enterSection(t){setActive('sec:'+t);viewSection(t);}
+
+/* ---- Section → list of report variants ---- */
+function viewSection(type){
+  setActive('sec:'+type);
+  const T=TEMPLATES[type];
+  setHead(T.label,'Choose which report to fill in');
+  const saved=VISITS.filter(v=>v.type===type);
+  content.innerHTML=`
+    <div class="crumb"><a onclick="route('new')">New assessment</a> › <b>${T.label}</b></div>
+    <div class="section-title">Reports available</div>
+    <div class="grid" style="grid-template-columns:1fr;gap:12px">
+      ${Object.keys(T.variants).map(vn=>{
+        const items=T.variants[vn].reduce((a,s)=>a+s[1].length,0);
+        const cnt=saved.filter(v=>v.variant===vn).length;
+        return `<div class="variant-card">
+          <div class="vi"><div class="vbadge">${vn.slice(0,2).toUpperCase()}</div>
+            <div><h4>${esc(vn)}</h4><small>${items} check points${cnt?` · ${cnt} saved`:''}</small></div></div>
+          <button class="btn accent sm" onclick="openForm('${type}','${vn.replace(/'/g,"\\'")}')">Start report →</button>
+        </div>`;}).join('')}
+    </div>
+    ${saved.length?`<div class="section-title">Saved ${T.label} reports</div>
+      <div class="card" style="padding:0;overflow:hidden">${tableHTML(saved.sort((a,b)=>b.createdAt-a.createdAt))}</div>`:''}`;
+}
+
+/* ---------------- Dashboard ---------------- */
+let charts=[];
+const FILTERS={from:'',to:'',customer:'',type:'',variant:'',vts:''};
+function filtered(){return VISITS.filter(v=>{
+  if(FILTERS.type&&v.type!==FILTERS.type)return false;
+  if(FILTERS.variant&&v.variant!==FILTERS.variant)return false;
+  if(FILTERS.customer&&(v.customer||'')!==FILTERS.customer)return false;
+  if(FILTERS.vts&&(v.vts||'')!==FILTERS.vts)return false;
+  if(FILTERS.from&&(v.date||'')<FILTERS.from)return false;
+  if(FILTERS.to&&(v.date||'')>FILTERS.to)return false;
+  return true;});}
+function distinct(key){return [...new Set(VISITS.map(v=>v[key]).filter(Boolean))].sort();}
+function setF(k,val){FILTERS[k]=val;viewDashboard();}
+function clearF(){Object.keys(FILTERS).forEach(k=>FILTERS[k]='');viewDashboard();}
+
+function filterBar(){
+  const opt=(arr,cur)=>['<option value="">All</option>'].concat(arr.map(a=>`<option ${a===cur?'selected':''}>${esc(a)}</option>`)).join('');
+  const topt=['<option value="">All</option>'].concat(Object.keys(TYPE_LABEL).map(t=>`<option value="${t}" ${FILTERS.type===t?'selected':''}>${TYPE_LABEL[t]}</option>`)).join('');
+  const active=Object.values(FILTERS).some(Boolean);
+  return `<div class="card filterbar">
+    <div class="fld"><label>From</label><input type="date" value="${FILTERS.from}" onchange="setF('from',this.value)"></div>
+    <div class="fld"><label>To</label><input type="date" value="${FILTERS.to}" onchange="setF('to',this.value)"></div>
+    <div class="fld"><label>Type</label><select onchange="setF('type',this.value)">${topt}</select></div>
+    <div class="fld"><label>Device / Variant</label><select onchange="setF('variant',this.value)">${opt(distinct('variant'),FILTERS.variant)}</select></div>
+    <div class="fld"><label>Customer</label><select onchange="setF('customer',this.value)">${opt(distinct('customer'),FILTERS.customer)}</select></div>
+    <div class="fld"><label>VTS</label><select onchange="setF('vts',this.value)">${opt(distinct('vts'),FILTERS.vts)}</select></div>
+    <button class="btn ghost sm" style="align-self:flex-end;${active?'':'opacity:.5'}" onclick="clearF()">✕ Clear</button>
+  </div>`;
+}
+
+function viewDashboard(){
+  setHead('Dashboard','Analytics across all customers and visits',
+    '<button class="btn ghost sm" onclick="exportCSV()">⤓ Export CSV</button>');
+  const V=filtered(), n=V.length;
+  const avg=n?Math.round(V.reduce((a,v)=>a+scoreOf(v).pct,0)/n):0;
+  const customers=new Set(V.map(v=>(v.customer||'').trim().toLowerCase())).size;
+  // non-conformities = items scored 1; low reports = score<70
+  let nc=0; V.forEach(v=>v.items.forEach(i=>{if(i.score===1)nc++;}));
+  const low=V.filter(v=>scoreOf(v).pct<70);
+  if(!VISITS.length){content.innerHTML=`<div class="card empty"><div class="big">🐣</div><b>No reports yet.</b><br>Open a section under “New Assessment” to create your first report.</div>`;return;}
+
+  content.innerHTML=`
+   ${filterBar()}
+   <div class="grid kpis">
+     <div class="card kpi a"><div class="n">${n}</div><div class="l">Visits ${activeFilterNote()}</div></div>
+     <div class="card kpi"><div class="n" style="color:${SCORECOL(avg/100*3)}">${avg}%</div><div class="l">Average score</div></div>
+     <div class="card kpi"><div class="n" style="color:${nc?'#c0392b':'#12a05f'}">${nc}</div><div class="l">Non-conformities (score 1)</div></div>
+     <div class="card kpi"><div class="n" style="color:${low.length?'#C77D12':'#12a05f'}">${low.length}</div><div class="l">Reports below 70%</div></div>
+   </div>
+   ${low.length?`<div class="alertbar"><b>⚠ ${low.length} report${low.length>1?'s':''} below 70%:</b> ${low.slice(0,6).map(v=>`<span class="alert-chip" onclick="openReport('${v.id}')">${esc(v.customer)} · ${scoreOf(v).pct}%</span>`).join(' ')}</div>`:''}
+   <div class="section-title">Overview</div>
+   <div class="grid charts">
+     <div class="card chart-card"><h4>Average score by report type</h4><div class="chart-box" id="c1"></div></div>
+     <div class="card chart-card"><h4>Reports by type</h4><div class="chart-box" id="c2"></div></div>
+     <div class="card chart-card"><h4>Average score by customer</h4><div class="chart-box" id="c3"></div></div>
+     <div class="card chart-card"><h4>Score trend (by visit date)</h4><div class="chart-box" id="c4"></div></div>
+   </div>
+   <div class="section-title">Where problems concentrate</div>
+   <div class="grid charts">
+     <div class="card chart-card"><h4>Weakest check-points (lowest average)</h4><div class="chart-box" id="c5" style="height:270px"></div></div>
+     <div class="card chart-card"><h4>Score distribution (all items)</h4><div class="chart-box" id="c6"></div></div>
+   </div>
+   <div class="section-title">Equipment & customer performance</div>
+   <div class="grid charts">
+     <div class="card chart-card"><h4>Average score by device / variant</h4><div class="chart-box" id="c7" style="height:270px"></div></div>
+     <div class="card chart-card"><h4>Customer improvement (latest vs previous)</h4><div class="chart-box" id="c8" style="height:270px"></div></div>
+   </div>
+   <div class="section-title">Open non-conformities (items scored 1)</div>
+   <div class="card" style="padding:0;overflow:hidden">${ncTable(V)}</div>
+   <div class="section-title">Recent visits</div>
+   <div class="card" style="padding:0;overflow:hidden">${tableHTML(V.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,8))}</div>`;
+
+  const typeAvg=t=>{const a=V.filter(v=>v.type===t);return a.length?Math.round(a.reduce((s,v)=>s+scoreOf(v).pct,0)/a.length):0;};
+  const byType={vaccine:0,maintenance:0,installation:0}; V.forEach(v=>byType[v.type]++);
+  set('c1',chBars([{l:'Vaccine',v:typeAvg('vaccine'),color:'#00E47C'},{l:'Maintenance',v:typeAvg('maintenance'),color:'#08312A'},{l:'Installation',v:typeAvg('installation'),color:'#C77D12'}],{max:100,unit:'%'}));
+  set('c2',chDough([{l:'Vaccine',v:byType.vaccine,color:'#00E47C'},{l:'Maintenance',v:byType.maintenance,color:'#08312A'},{l:'Installation',v:byType.installation,color:'#C77D12'}]));
+  const custMap={}; V.forEach(v=>{const k=v.customer||'—';(custMap[k]=custMap[k]||[]).push(scoreOf(v).pct);});
+  const ck=Object.keys(custMap);
+  set('c3',chHBars(ck.map(k=>({l:k,v:Math.round(custMap[k].reduce((a,b)=>a+b,0)/custMap[k].length)})),{max:100,unit:'%',colorByVal:true}));
+  const sorted=V.slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+  set('c4',chLine(sorted.map(v=>({l:v.date||'—',v:scoreOf(v).pct}))));
+
+  // weakest checkpoints (Pareto)
+  const qmap={}; V.forEach(v=>v.items.forEach(i=>{if(!i.score)return;const k=i.text;(qmap[k]=qmap[k]||{s:0,c:0}); qmap[k].s+=i.score; qmap[k].c++;}));
+  const weak=Object.keys(qmap).map(k=>({l:k,v:Math.round(qmap[k].s/(qmap[k].c*3)*100),c:qmap[k].c}))
+    .sort((a,b)=>a.v-b.v).slice(0,7);
+  set('c5', weak.length?chHBars(weak,{max:100,unit:'%',colorByVal:true,labelW:220}):emptyChart('Not enough data'));
+
+  // score distribution
+  let d1=0,d2=0,d3=0; V.forEach(v=>v.items.forEach(i=>{if(i.score===1)d1++;else if(i.score===2)d2++;else if(i.score===3)d3++;}));
+  set('c6',chDough([{l:'1 · Needs action',v:d1,color:'#c0392b'},{l:'2 · Acceptable',v:d2,color:'#C77D12'},{l:'3 · Good',v:d3,color:'#12a05f'}]));
+
+  // device performance
+  const dmap={}; V.forEach(v=>{const k=v.variant;(dmap[k]=dmap[k]||[]).push(scoreOf(v).pct);});
+  const dk=Object.keys(dmap);
+  set('c7', dk.length?chHBars(dk.map(k=>({l:k,v:Math.round(dmap[k].reduce((a,b)=>a+b,0)/dmap[k].length)})),{max:100,unit:'%',colorByVal:true,labelW:130}):emptyChart('No data'));
+
+  // customer improvement (latest vs previous)
+  const imp=[]; ck.forEach(k=>{const vs=V.filter(v=>(v.customer||'—')===k).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    if(vs.length>=2){const last=scoreOf(vs[vs.length-1]).pct,prev=scoreOf(vs[vs.length-2]).pct;imp.push({l:k,v:last-prev});}});
+  set('c8', imp.length?chDelta(imp):emptyChart('Needs ≥2 visits per customer'));
+}
+function set(id,html){const el=document.getElementById(id);if(el)el.innerHTML=html;}
+function activeFilterNote(){return Object.values(FILTERS).some(Boolean)?'(filtered)':'(all)';}
+function emptyChart(msg){return `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px">${msg}</div>`;}
+
+function ncTable(V){
+  const rows=[]; V.forEach(v=>v.items.forEach(i=>{if(i.score===1)rows.push({v,i});}));
+  if(!rows.length)return `<div class="empty" style="padding:26px">✓ No open non-conformities in the current view.</div>`;
+  return `<table><thead><tr><th>Customer</th><th>Report</th><th>Section</th><th>Check point</th><th>Date</th><th></th></tr></thead><tbody>
+   ${rows.slice(0,40).map(r=>`<tr>
+     <td><b>${esc(r.v.customer||'—')}</b></td>
+     <td><span class="pill t-${r.v.type}">${esc(r.v.variant)}</span></td>
+     <td>${esc(r.i.section)}</td>
+     <td>${esc(r.i.text)}${r.i.comment?`<br><span style="color:var(--muted);font-size:11px">“${esc(r.i.comment)}”</span>`:''}</td>
+     <td>${esc(r.v.date||'—')}</td>
+     <td><button class="btn ghost sm" onclick="openReport('${r.v.id}')">View</button></td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+function exportCSV(){
+  const V=filtered(); const rows=[['Customer','Location','Type','Variant','Date','VTS','ActivityNo','DeviceSN','Section','CheckPoint','Score','Comment','VisitScore%']];
+  V.forEach(v=>{const s=scoreOf(v);v.items.forEach(i=>rows.push([v.customer,v.location,TYPE_LABEL[v.type],v.variant,v.date,v.vts,v.activity,v.sn,i.section,i.text,i.score||'',i.comment,s.pct]));});
+  const csv=rows.map(r=>r.map(c=>`"${(''+(c==null?'':c)).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PoultryXpert_export.csv';a.click();URL.revokeObjectURL(a.href);
+}
+/* ---- lightweight inline SVG charts (no dependencies) ---- */
+function svgWrap(W,H,inner){return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="font-family:inherit">${inner}</svg>`;}
+function trunc(s,n=9){s=''+s;return s.length>n?s.slice(0,n-1)+'…':s;}
+function chBars(items,{max=100,unit=''}={}){
+  const W=460,H=250,L=38,B=34,T=16,R=14,mx=max||Math.max(...items.map(i=>i.v),1);
+  const cw=(W-L-R)/items.length; let g='';
+  for(let k=0;k<=4;k++){const y=T+(H-T-B)*k/4;g+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+3}" font-size="9" fill="#9aa" text-anchor="end">${Math.round(mx*(1-k/4))}${unit}</text>`;}
+  items.forEach((it,i)=>{const bh=(H-T-B)*(it.v/mx),x=L+cw*i+cw*0.22,w=cw*0.56,y=H-B-bh;
+    g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(bh,1)}" rx="4" fill="${it.color||'#08312A'}"/>`;
+    g+=`<text x="${x+w/2}" y="${y-5}" font-size="11" font-weight="700" fill="#08312A" text-anchor="middle">${it.v}${unit}</text>`;
+    g+=`<text x="${x+w/2}" y="${H-B+15}" font-size="10" fill="#6B7A73" text-anchor="middle">${trunc(it.l,11)}</text>`;});
+  return svgWrap(W,H,g);
+}
+function chHBars(items,{max=100,unit='',colorByVal=false,labelW=118}={}){
+  const W=460,rowH=32,T=10,L=labelW,R=48,mx=max||Math.max(...items.map(i=>i.v),1);
+  const H=Math.max(160,T*2+items.length*rowH); const lc=Math.floor((L-14)/6); let g='';
+  items.forEach((it,i)=>{const y=T+i*rowH+6,bw=(W-L-R)*(it.v/mx),col=colorByVal?SCORECOL(it.v/100*3):'#08312A';
+    g+=`<text x="${L-8}" y="${y+13}" font-size="10.5" fill="#20302B" text-anchor="end">${trunc(it.l,lc)}</text>`;
+    g+=`<rect x="${L}" y="${y}" width="${W-L-R}" height="16" rx="4" fill="#F0EFEC"/>`;
+    g+=`<rect x="${L}" y="${y}" width="${Math.max(bw,2)}" height="16" rx="4" fill="${col}"/>`;
+    g+=`<text x="${L+Math.max(bw,2)+6}" y="${y+13}" font-size="10" font-weight="700" fill="${col}">${it.v}${unit}</text>`;});
+  return svgWrap(W,H,g);
+}
+function chDelta(items){ // items {l, v}  v = point difference (+/-)
+  const W=460,rowH=32,T=12,L=120,R=40,mid=(L+(W-R))/2;
+  const mx=Math.max(6,...items.map(i=>Math.abs(i.v)));
+  const H=Math.max(160,T*2+items.length*rowH); const half=(W-R-L)/2; let g='';
+  g+=`<line x1="${mid}" y1="${T}" x2="${mid}" y2="${H-T}" stroke="#ccc"/>`;
+  items.forEach((it,i)=>{const y=T+i*rowH+6,w=half*(Math.abs(it.v)/mx),up=it.v>=0,col=up?'#12a05f':'#c0392b';
+    g+=`<text x="${L-8}" y="${y+13}" font-size="10.5" fill="#20302B" text-anchor="end">${trunc(it.l,16)}</text>`;
+    g+=`<rect x="${up?mid:mid-w}" y="${y}" width="${Math.max(w,2)}" height="16" rx="4" fill="${col}"/>`;
+    g+=`<text x="${up?mid+w+5:mid-w-5}" y="${y+13}" font-size="10" font-weight="700" fill="${col}" text-anchor="${up?'start':'end'}">${up?'▲ +':'▼ '}${it.v}</text>`;});
+  return svgWrap(W,H,g);
+}
+function arcSeg(cx,cy,r,ir,a0,a1){const p=(rad,a)=>[(cx+rad*Math.cos(a)).toFixed(2),(cy+rad*Math.sin(a)).toFixed(2)];
+  const large=(a1-a0)>Math.PI?1:0,[x1,y1]=p(r,a0),[x2,y2]=p(r,a1),[x3,y3]=p(ir,a1),[x4,y4]=p(ir,a0);
+  return `M${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${ir},${ir} 0 ${large} 0 ${x4},${y4} Z`;}
+function chDough(items){
+  const W=460,H=250,cx=140,cy=125,r=80,ir=48,tot=items.reduce((a,b)=>a+b.v,0)||1;
+  let a0=-Math.PI/2,g='';
+  items.forEach(it=>{if(it.v<=0)return;const a1=a0+it.v/tot*Math.PI*2;g+=`<path d="${arcSeg(cx,cy,r,ir,a0,a1)}" fill="${it.color}"/>`;a0=a1;});
+  g+=`<text x="${cx}" y="${cy-2}" font-size="24" font-weight="800" fill="#08312A" text-anchor="middle">${tot}</text><text x="${cx}" y="${cy+16}" font-size="9.5" fill="#6B7A73" text-anchor="middle">reports</text>`;
+  items.forEach((it,i)=>{const y=78+i*28;g+=`<rect x="290" y="${y}" width="13" height="13" rx="3" fill="${it.color}"/><text x="310" y="${y+11}" font-size="11.5" fill="#20302B">${it.l} (${it.v})</text>`;});
+  return svgWrap(W,H,g);
+}
+function chLine(items){
+  const W=460,H=250,L=34,B=32,T=16,R=16,mx=100,n=items.length; let g='';
+  for(let k=0;k<=4;k++){const y=T+(H-T-B)*k/4;g+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+3}" font-size="9" fill="#9aa" text-anchor="end">${Math.round(mx*(1-k/4))}%</text>`;}
+  const X=i=>n>1?L+(W-L-R)*i/(n-1):(L+(W-L-R)/2),Y=v=>T+(H-T-B)*(1-v/mx);
+  const pts=items.map((it,i)=>[X(i).toFixed(1),Y(it.v).toFixed(1)]);
+  if(pts.length){g+=`<polygon points="${L},${H-B} ${pts.map(p=>p.join(',')).join(' ')} ${W-R},${H-B}" fill="rgba(0,228,124,.12)"/>`;
+    g+=`<polyline fill="none" stroke="#00E47C" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    pts.forEach((p,i)=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#08312A"/><text x="${p[0]}" y="${p[1]-8}" font-size="9" font-weight="700" fill="#08312A" text-anchor="middle">${items[i].v}%</text><text x="${p[0]}" y="${H-B+14}" font-size="8.5" fill="#6B7A73" text-anchor="middle">${trunc(items[i].l,10)}</text>`;});}
+  return svgWrap(W,H,g);
+}
+
+/* ---------------- Reports list ---------------- */
+function viewReports(){
+  setHead('Reports','All saved assessments','<button class="btn accent sm" onclick="goNew()">＋ New Report</button>');
+  if(!VISITS.length){content.innerHTML=`<div class="card empty"><div class="big">▤</div>No reports yet.</div>`;return;}
+  content.innerHTML=`<div class="card" style="padding:0;overflow:hidden">${tableHTML(VISITS.slice().sort((a,b)=>b.createdAt-a.createdAt))}</div>`;
+  bindTable();
+}
+function tableHTML(list){
+  return `<table><thead><tr><th>Customer</th><th>Type</th><th>Device / Variant</th><th>Date</th><th>Score</th><th>VTS</th><th></th></tr></thead><tbody>
+  ${list.map(v=>{const s=scoreOf(v);return `<tr>
+    <td><b>${esc(v.customer||'—')}</b><br><span style="color:var(--muted);font-size:11px">${esc(v.location||'')}</span></td>
+    <td><span class="pill t-${v.type}">${TYPE_LABEL[v.type]}</span></td>
+    <td>${esc(v.variant)}</td>
+    <td>${esc(v.date||'—')}</td>
+    <td><span class="score-badge" style="background:${SCORECOL(s.avg)}">${s.pct}%</span></td>
+    <td>${esc(v.vts||'—')}</td>
+    <td style="white-space:nowrap">
+      <button class="btn ghost sm" onclick="openReport('${v.id}')">View</button>
+      <button class="btn danger sm" onclick="delVisit('${v.id}')">✕</button>
+    </td></tr>`}).join('')}
+  </tbody></table>`;
+}
+function bindTable(){}
+function delVisit(id){if(!confirm('Delete this report?'))return;VISITS=VISITS.filter(v=>v.id!==id);save();route(document.querySelector('.nav .active').dataset.view);}
+function goNew(){setActive('');viewNewHome();}
+
+/* ---------------- New report ---------------- */
+let draft=null;
+function openForm(type,variant){
+  setActive('sec:'+type);
+  setHead('New Report','Fill in the scored checklist');
+  draft={type:type,variant:variant};
+  content.innerHTML=`
+   <div class="crumb"><a onclick="route('new')">New assessment</a> › <a onclick="route('sec:${type}')">${TEMPLATES[type].label}</a> › <b>${esc(variant)}</b></div>
+   <div class="form-banner"><div><div class="t">${TEMPLATES[type].label}</div><div class="s">${esc(variant)}</div></div>
+     <button class="btn ghost sm" onclick="route('sec:${type}')">↩ Change report</button></div>
+   <div class="card">
+     <div class="form-row">
+       <div class="fld"><label>Visit date</label><input type="date" id="fDate" value="${new Date().toISOString().slice(0,10)}"></div>
+       <div class="fld"><label>Activity / Report No.</label><input id="fAct" placeholder="VTS-____"></div>
+       <div class="fld"><label>Device S/N</label><input id="fSN"></div>
+     </div>
+     <div class="form-row">
+       <div class="fld"><label>Customer name</label><input id="fCust" placeholder="e.g. Al Khawain"></div>
+       <div class="fld"><label>Location</label><input id="fLoc" placeholder="e.g. Al Kharj"></div>
+       <div class="fld"><label>Group</label><input id="fGroup"></div>
+     </div>
+     <div class="form-row">
+       <div class="fld"><label>VTS Specialist</label><input id="fVts" value="Abdallah ALY"></div>
+       <div class="fld"><label>Hatchery manager</label><input id="fMgr"></div>
+       <div class="fld"><label>Vaccine(s) used</label><input id="fVax" placeholder="Product, lot, expiry"></div>
+     </div>
+   </div>
+   <div class="legend">
+     <span><span class="dot" style="background:#c0392b"></span><b>1</b> Needs action</span>
+     <span><span class="dot" style="background:var(--amber)"></span><b>2</b> Acceptable</span>
+     <span><span class="dot" style="background:#12a05f"></span><b>3</b> Good</span>
+     <span style="margin-left:auto">Score = total ÷ maximum</span>
+   </div>
+   <div id="checklist"></div>
+   <div id="iqcWrap"></div>
+   <div style="display:flex;gap:12px;justify-content:flex-end;margin:22px 0 40px">
+     <button class="btn ghost" onclick="route('dashboard')">Cancel</button>
+     <button class="btn accent" onclick="saveDraft()">✓ Save report</button>
+   </div>`;
+  buildChecklist();
+  draft.iqc=(type==='vaccine'&&variant==='Vector Vaccine')?[iqcBlank()]:null;
+  buildIQC();
+}
+function iqcBlank(){return {machine:'',chicks:'',novac:'',wet:'',bloody:'',injured:''};}
+function iqcDefects(r){return (+r.novac||0)+(+r.wet||0)+(+r.bloody||0)+(+r.injured||0);}
+function iqcCorrect(r){return (+r.chicks||0)-iqcDefects(r);}
+function iqcQ(r){return (+r.chicks>0)?(iqcCorrect(r)/+r.chicks*100):null;}
+function buildIQC(){
+  const wrap=document.getElementById('iqcWrap'); if(!wrap)return;
+  if(!draft.iqc){wrap.innerHTML='';return;}
+  wrap.innerHTML=`<div class="section-title" style="margin-top:24px">Injection Quality Check <span style="font-weight:400;color:var(--muted);font-size:12px">— one row per machine, quality % auto-calculated</span></div>
+   <div class="card" style="padding:0;overflow-x:auto">
+   <table class="iqc"><thead><tr>
+     <th style="min-width:90px">Machine No.</th><th>No of chicks</th><th>Correct</th><th>No vaccine</th><th>Wet</th><th>Bloody</th><th>Injured/dead</th><th>Injection quality</th><th></th>
+   </tr></thead><tbody id="iqcBody">${draft.iqc.map((r,i)=>iqcRowHTML(r,i)).join('')}</tbody></table></div>
+   <button class="btn ghost sm" style="margin-top:10px" onclick="iqcAdd()">＋ Add machine</button>
+   <div class="iqc-eff" id="iqcAvg">${iqcEffHTML()}</div>`;
+}
+function iqcOverall(list){const qs=list.map(iqcQ).filter(q=>q!=null);return qs.length?qs.reduce((a,b)=>a+b,0)/qs.length:null;}
+function iqcEffHTML(){const o=iqcOverall(draft.iqc||[]);const n=(draft.iqc||[]).filter(r=>iqcQ(r)!=null).length;
+  return `Overall injection efficiency: <b>${o==null?'—':o.toFixed(1)+'%'}</b>${n?` <span style="color:var(--muted);font-weight:400">— average of ${n} machine${n>1?'s':''}</span>`:''}`;}
+function iqcRowHTML(r,i){const q=iqcQ(r);
+  return `<tr>
+    <td><input value="${esc(r.machine||'')}" placeholder="M1" oninput="draft.iqc[${i}].machine=this.value"></td>
+    <td><input type="number" min="0" value="${r.chicks}" oninput="iqcSet(${i},'chicks',this.value)"></td>
+    <td class="iqcc" id="iqcc${i}">${r.chicks!==''?iqcCorrect(r):'—'}</td>
+    <td><input type="number" min="0" value="${r.novac}" oninput="iqcSet(${i},'novac',this.value)"></td>
+    <td><input type="number" min="0" value="${r.wet}" oninput="iqcSet(${i},'wet',this.value)"></td>
+    <td><input type="number" min="0" value="${r.bloody}" oninput="iqcSet(${i},'bloody',this.value)"></td>
+    <td><input type="number" min="0" value="${r.injured}" oninput="iqcSet(${i},'injured',this.value)"></td>
+    <td class="iqcq" id="iqcq${i}">${q==null?'—':q.toFixed(1)+'%'}</td>
+    <td><button class="btn danger sm" onclick="iqcDel(${i})" title="Remove">✕</button></td>
+  </tr>`;
+}
+function iqcSet(i,k,val){draft.iqc[i][k]=(val===''?'':+val);const r=draft.iqc[i];
+  const cc=document.getElementById('iqcc'+i);if(cc)cc.textContent=(r.chicks!==''?iqcCorrect(r):'—');
+  const c=document.getElementById('iqcq'+i);if(c){const q=iqcQ(r);c.textContent=(q==null?'—':q.toFixed(1)+'%');}
+  const av=document.getElementById('iqcAvg');if(av)av.innerHTML=iqcEffHTML();}
+function iqcAdd(){draft.iqc.push(iqcBlank());buildIQC();}
+function iqcDel(i){draft.iqc.splice(i,1);if(!draft.iqc.length)draft.iqc.push(iqcBlank());buildIQC();}
+function buildChecklist(){
+  const t=draft.type, v=draft.variant;
+  const secs=TEMPLATES[t].variants[v];
+  draft.items=[]; let html='';
+  secs.forEach((sec,si)=>{
+    const [title,qs]=sec;
+    html+=`<div class="chk-head" data-sec="${si}">${title}<span class="savg" id="savg${si}">—</span></div>`;
+    qs.forEach((q,qi)=>{
+      const idx=draft.items.length;
+      draft.items.push({section:title,text:q,score:0,comment:'',photo:''});
+      html+=`<div class="chk-item">
+        <div class="q"><span class="ref">${si+1}.${qi+1}</span>${esc(q)}</div>
+        <div class="rate" data-idx="${idx}">
+          ${[1,2,3].map(s=>`<button class="s${s}" data-s="${s}" onclick="rate(${idx},${s})">${s}</button>`).join('')}
+        </div>
+        <div class="chk-extra">
+          <input type="text" placeholder="Comment (optional)" oninput="draft.items[${idx}].comment=this.value">
+          <label class="photo-btn">📷 Photo<input type="file" accept="image/*" class="hide" onchange="pickPhoto(event,${idx})"></label>
+          <img class="photo-thumb hide" id="thumb${idx}">
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('checklist').innerHTML=html;
+}
+function rate(idx,s){
+  draft.items[idx].score=s;
+  const box=document.querySelector(`.rate[data-idx="${idx}"]`);
+  box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
+  updateSectAvgs();
+}
+function updateSectAvgs(){
+  const secs={}; draft.items.forEach(i=>{(secs[i.section]=secs[i.section]||[]).push(i.score);});
+  Object.keys(secs).forEach((name,si)=>{
+    const done=secs[name].filter(x=>x); const el=document.getElementById('savg'+si);
+    if(el) el.textContent=done.length?Math.round(done.reduce((a,b)=>a+b,0)/(done.length*3)*100)+'%':'—';
+  });
+}
+function pickPhoto(ev,idx){
+  const f=ev.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=e=>{const img=new Image();img.onload=()=>{
+    const c=document.createElement('canvas');const m=800;let{width:w,height:h}=img;
+    if(w>h&&w>m){h=h*m/w;w=m;}else if(h>m){w=w*m/h;h=m;}
+    c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    const data=c.toDataURL('image/jpeg',0.6); draft.items[idx].photo=data;
+    const th=document.getElementById('thumb'+idx); th.src=data; th.classList.remove('hide');
+  };img.src=e.target.result;};
+  rd.readAsDataURL(f);
+}
+function saveDraft(){
+  const g=id=>document.getElementById(id).value.trim();
+  if(!g('fCust')){alert('Please enter the customer name.');return;}
+  const answered=draft.items.filter(i=>i.score).length;
+  if(!answered){alert('Please score at least one item.');return;}
+  const iqc=draft.iqc?draft.iqc.filter(r=>(''+r.machine).trim()!==''||r.chicks!=='').map(r=>({...r})):null;
+  VISITS.push({id:uid(),type:draft.type,variant:draft.variant,customer:g('fCust'),location:g('fLoc'),
+    group:g('fGroup'),manager:g('fMgr'),sn:g('fSN'),vts:g('fVts'),activity:g('fAct'),date:g('fDate'),
+    vaccines:g('fVax'),items:draft.items.map(i=>({...i})),iqc:(iqc&&iqc.length?iqc:null),createdAt:Date.now()});
+  save();
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='reports'));
+  viewReports();
+}
+
+/* ---------------- Report view / print ---------------- */
+function openReport(id){
+  const v=VISITS.find(x=>x.id===id); if(!v)return;
+  const s=scoreOf(v);
+  const secs={}; v.items.forEach(i=>{(secs[i.section]=secs[i.section]||[]).push(i);});
+  let body='';
+  Object.keys(secs).forEach((name,si)=>{
+    const arr=secs[name], done=arr.filter(i=>i.score);
+    const savg=done.length?Math.round(done.reduce((a,i)=>a+i.score,0)/(done.length*3)*100):0;
+    body+=`<div class="rep-shead">${esc(name)}<span>${savg}%</span></div>`;
+    arr.forEach((it,qi)=>{
+      body+=`<div class="rep-row"><span class="rr">${si+1}.${qi+1}</span><span>${esc(it.text)}</span>
+        <span class="rs ${it.score?('s-'+it.score):''}" style="${it.score?'':'background:#ccc'}">${it.score?it.score+'/3':'—'}</span>
+        ${it.comment?`<span class="cm">“${esc(it.comment)}”</span>`:''}
+        ${it.photo?`<img src="${it.photo}">`:''}</div>`;
+    });
+  });
+  let iqcBlock='';
+  if(v.iqc&&v.iqc.length){
+    let tk=0,tc=0; const qList=[];
+    const rows=v.iqc.map(r=>{const cor=(+r.chicks||0)-((+r.novac||0)+(+r.wet||0)+(+r.bloody||0)+(+r.injured||0));const q=(+r.chicks>0)?(cor/+r.chicks*100):null;tk+=(+r.chicks||0);tc+=cor;if(q!=null)qList.push(q);
+      return `<tr><td>${esc(r.machine||'—')}</td><td>${r.chicks||0}</td><td>${cor}</td><td>${r.novac||0}</td><td>${r.wet||0}</td><td>${r.bloody||0}</td><td>${r.injured||0}</td><td class="iqcq">${q==null?'—':q.toFixed(1)+'%'}</td></tr>`;}).join('');
+    const eff=qList.length?(qList.reduce((a,b)=>a+b,0)/qList.length):0;
+    const effTxt=qList.length?eff.toFixed(1)+'%':'—';
+    iqcBlock=`<div class="rep-shead">Injection Quality Check<span>${effTxt}</span></div>
+      <table class="iqc" style="margin:8px 0 10px"><thead><tr><th>Machine No.</th><th>No of chicks</th><th>Correct</th><th>No vaccine</th><th>Wet</th><th>Bloody</th><th>Injured/dead</th><th>Injection quality</th></tr></thead>
+      <tbody>${rows}<tr style="font-weight:800;background:var(--light)"><td>Total</td><td>${tk}</td><td>${tc}</td><td colspan="4"></td><td class="iqcq">${effTxt}</td></tr></tbody></table>
+      <div class="iqc-eff">Overall injection efficiency = <b>${effTxt}</b>${qList.length?` <span style="color:var(--muted);font-weight:400">(average of ${qList.length} machine${qList.length>1?'s':''})</span>`:''}</div>`;
+  }
+  document.getElementById('printArea').innerHTML=`
+   <div class="rep">
+     <div class="rep-hero">
+       <div class="kick">VTS FIELD ASSESSMENT · POULTRYXPERT</div>
+       <div class="bar"></div>
+       <h1>${TYPE_LABEL[v.type]} Report</h1>
+       <div class="subt">${esc(v.variant)} — scored field assessment</div>
+     </div>
+     <div class="rep-meta">
+       <div><div class="k">Customer</div><b>${esc(v.customer||'—')}</b></div>
+       <div><div class="k">Location</div><b>${esc(v.location||'—')}</b></div>
+       <div><div class="k">Visit date</div><b>${esc(v.date||'—')}</b></div>
+       <div><div class="k">VTS Specialist</div><b>${esc(v.vts||'—')}</b></div>
+       <div><div class="k">Device S/N</div><b>${esc(v.sn||'—')}</b></div>
+       <div><div class="k">Activity No.</div><b>${esc(v.activity||'—')}</b></div>
+       ${v.vaccines?`<div class="full"><div class="k">Vaccine(s) used</div><b>${esc(v.vaccines)}</b></div>`:''}
+     </div>
+     <div class="rep-body">
+       <div class="rep-score">
+         <div class="big" style="color:${SCORECOL(s.avg)}">${s.pct}%</div>
+         <div><b>Overall score</b><br><span style="color:var(--muted)">${s.answered} of ${s.total} items scored · average ${s.avg.toFixed(2)} / 3</span></div>
+       </div>
+       ${body}
+       ${iqcBlock}
+     </div>
+     <div class="rep-foot"><span>PoultryXpert — confidential, prepared for the client.</span><span>${new Date().toLocaleDateString()}</span></div>
+   </div>`;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function printReport(){window.print();}
+
+/* ---------------- utils ---------------- */
+function esc(s){return (s==null?'':''+s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+viewDashboard();
+</script>
+</body>
+</html>
